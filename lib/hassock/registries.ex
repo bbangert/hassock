@@ -80,6 +80,35 @@ defmodule Hassock.Registries do
   def decode(:entity, map), do: EntityEntry.from_map(map)
   def decode(:label, map), do: Label.from_map(map)
 
+  @doc """
+  The area an entity or device is in: its own, else its device's, else (for a
+  child device) the parent device's. `nil` if none of them has an area.
+
+  `get_device` looks up a device by id, returning `nil` if there is none.
+  With a `Hassock.RegistryCache`:
+
+      Hassock.Registries.effective_area_id(entry, &Hassock.RegistryCache.get(cache, :device, &1))
+
+  With a list from `list_devices/2`:
+
+      by_id = Map.new(devices, &{&1.id, &1})
+      Hassock.Registries.effective_area_id(entry, &by_id[&1])
+  """
+  @spec effective_area_id(EntityEntry.t() | Device.t(), (String.t() -> Device.t() | nil)) ::
+          String.t() | nil
+  def effective_area_id(%{area_id: area_id}, _get_device) when area_id != nil, do: area_id
+
+  def effective_area_id(%EntityEntry{device_id: id}, get_device) when id != nil do
+    with %Device{} = device <- get_device.(id), do: effective_area_id(device, get_device)
+  end
+
+  # Children aren't nested, so the parent's own area is the last place to look.
+  def effective_area_id(%Device{parent_device_id: id}, get_device) when id != nil do
+    with %Device{area_id: area_id} <- get_device.(id), do: area_id
+  end
+
+  def effective_area_id(_item, _get_device), do: nil
+
   @doc "The key that identifies an item of `kind`."
   @spec id(struct) :: String.t()
   def id(%Floor{floor_id: id}), do: id

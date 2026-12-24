@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+Registry changes in Home Assistant 2026.9 to 2026.12.
+
+### Added
+
+- `%Hassock.Device{}` fields `parent_device_id` (set on child devices, new in
+  HA 2026.9), `config_entry_id`, `config_subentry_id` and `next_name_part`.
+- `%Hassock.EntityEntry{}` field `next_name_part`: whose name (device
+  or area) puts the entity's name in context.
+- `Hassock.Registries.effective_area_id/2` finds the area of an entity or
+  device, including child devices that inherit their parent's area.
+
+### Changed
+
+- `%Hassock.EntityEntry{}`'s `has_entity_name` is `nil` when HA doesn't send
+  it, and by default. HA 2026.11 stopped sending it, and it was decoded as
+  `false` for every entity. It is deprecated; use `next_name_part`.
+
 ## 0.4.1
 
 ### Fixed

@@ -7,9 +7,25 @@ defmodule Hassock.EntityEntry do
   entity state's `"device_class"` attribute.
 
   An entity's effective area is its own `area_id`, or its device's when that
-  is `nil`. `hidden_by`, `disabled_by` and `entity_category` (`"config"`,
+  is `nil`, or the parent device's when the device is a child without an area
+  (`Hassock.Registries.effective_area_id/2` resolves this).
+
+  `hidden_by`, `disabled_by` and `entity_category` (`"config"`,
   `"diagnostic"`) are what HA's auto-generated dashboards filter on; they are
   kept as HA's strings.
+
+  ## Names
+
+  `name` (set by the user) and `original_name` (set by the integration) are
+  the entity's own name, which may not say what device it belongs to: HA
+  2026.11 removed the device name from the start of user-set names, so
+  `"Kitchen Lamp Power"` may now be `"Power"`. `next_name_part` says whose
+  name puts it in context: `"device"`, `"area"` (the entity has its own area,
+  so HA leaves the device's name out) or `nil` (HA 2026.10 and later). For a
+  ready-made label, use the entity state's `"friendly_name"` attribute.
+
+  `has_entity_name` is deprecated: HA 2026.11 stopped sending it, so it is
+  `nil` there. Use `next_name_part` instead.
   """
 
   @type t :: %__MODULE__{
@@ -17,7 +33,8 @@ defmodule Hassock.EntityEntry do
           id: String.t() | nil,
           name: String.t() | nil,
           original_name: String.t() | nil,
-          has_entity_name: boolean,
+          has_entity_name: boolean | nil,
+          next_name_part: String.t() | nil,
           device_id: String.t() | nil,
           area_id: String.t() | nil,
           platform: String.t() | nil,
@@ -36,6 +53,8 @@ defmodule Hassock.EntityEntry do
     :id,
     :name,
     :original_name,
+    :has_entity_name,
+    :next_name_part,
     :device_id,
     :area_id,
     :platform,
@@ -45,7 +64,6 @@ defmodule Hassock.EntityEntry do
     :disabled_by,
     :icon,
     :translation_key,
-    has_entity_name: false,
     labels: [],
     categories: %{}
   ]
@@ -58,7 +76,8 @@ defmodule Hassock.EntityEntry do
       id: map["id"],
       name: map["name"],
       original_name: map["original_name"],
-      has_entity_name: map["has_entity_name"] == true,
+      has_entity_name: map["has_entity_name"],
+      next_name_part: map["next_name_part"],
       device_id: map["device_id"],
       area_id: map["area_id"],
       platform: map["platform"],

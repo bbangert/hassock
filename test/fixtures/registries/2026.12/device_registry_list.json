@@ -1,0 +1,81 @@
+[
+  {
+    "area_id": "area_1",
+    "config_entries": [
+      "entry0000000000000000000000000001"
+    ],
+    "config_entries_subentries": {
+      "entry0000000000000000000000000001": [
+        null
+      ]
+    },
+    "config_entry_id": "entry0000000000000000000000000001",
+    "config_subentry_id": null,
+    "configuration_url": null,
+    "connections": [],
+    "created_at": 0.0,
+    "disabled_by": null,
+    "entry_type": null,
+    "hw_version": "1.0",
+    "id": "device_parent",
+    "identifiers": [
+      [
+        "demo",
+        "device_parent"
+      ]
+    ],
+    "labels": [],
+    "manufacturer": "Manufacturer 1",
+    "model": "Model 1",
+    "model_id": "model_1",
+    "modified_at": 0.0,
+    "name_by_user": null,
+    "name": "Relay",
+    "next_name_part": "area",
+    "parent_device_id": null,
+    "primary_config_entry": "entry0000000000000000000000000001",
+    "serial_number": null,
+    "sw_version": "2.0",
+    "via_device_id": null
+  },
+  {
+    "area_id": null,
+    "config_entry_id": "entry0000000000000000000000000001",
+    "config_subentry_id": null,
+    "created_at": 0.0,
+    "disabled_by": null,
+    "id": "device_child",
+    "identifiers": [
+      [
+        "demo",
+        "device_child"
+      ]
+    ],
+    "labels": [],
+    "modified_at": 0.0,
+    "name_by_user": null,
+    "name": "Channel 1",
+    "next_name_part": "parent_device",
+    "parent_device_id": "device_parent"
+  },
+  {
+    "area_id": "area_2",
+    "config_entry_id": "entry0000000000000000000000000001",
+    "config_subentry_id": null,
+    "created_at": 0.0,
+    "disabled_by": null,
+    "id": "device_child_area",
+    "identifiers": [
+      [
+        "demo",
+        "device_child_area"
+      ]
+    ],
+    "labels": [],
+    "modified_at": 0.0,
+    "name_by_user": null,
+    "name": "Channel 2",
+    "next_name_part": "area",
+    "parent_device_id": "device_parent"
+  }
+]

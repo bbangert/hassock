@@ -149,6 +149,10 @@ end
 
 Hassock.RegistryCache.list(reg, :floor)
 Hassock.RegistryCache.get(reg, :area, "kitchen")
+
+# The area an entity is in: its own, its device's, or the parent device's
+entry = Hassock.RegistryCache.get(reg, :entity, "light.kitchen")
+Hassock.Registries.effective_area_id(entry, &Hassock.RegistryCache.get(reg, :device, &1))
 ```
 
 ### With an entity cache — for "show me everything" use cases
@@ -375,7 +379,8 @@ mix test
 The unit tests run against a scriptable fake Home Assistant
 (`test/support/fake_ha.ex`). The registry fixtures in
 `test/fixtures/registries/` were recorded from Home Assistant 2026.10 and
-scrubbed of names and ids.
+scrubbed of names and ids; those in its `2026.12/` directory were written by
+hand from Home Assistant 2026.12.3's source.
 
 Integration tests are tagged `:integration` and skipped by default. To run
 them against a live Home Assistant:

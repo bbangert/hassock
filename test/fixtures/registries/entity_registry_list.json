@@ -18,7 +18,7 @@
     "labels": [],
     "modified_at": 1767027224.099692,
     "name": "Entity 1",
-    "next_name_part": "Part 1",
+    "next_name_part": "area",
     "options": {
       "conversation": {
         "should_expose": true
@@ -46,7 +46,7 @@
     "labels": [],
     "modified_at": 1767146883.478597,
     "name": "Entity 3",
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true
@@ -74,7 +74,7 @@
     "labels": [],
     "modified_at": 1768167428.614151,
     "name": "Entity 5",
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true
@@ -102,7 +102,7 @@
     "labels": [],
     "modified_at": 0.0,
     "name": null,
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true
@@ -158,7 +158,7 @@
     "labels": [],
     "modified_at": 0.0,
     "name": null,
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true
@@ -214,7 +214,7 @@
     "labels": [],
     "modified_at": 1768632891.579951,
     "name": "Entity 11",
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true
@@ -244,7 +244,7 @@
     "labels": [],
     "modified_at": 1767026817.341357,
     "name": "Entity 12",
-    "next_name_part": "Part 1",
+    "next_name_part": "area",
     "options": {
       "conversation": {
         "should_expose": true
@@ -272,7 +272,7 @@
     "labels": [],
     "modified_at": 0.0,
     "name": null,
-    "next_name_part": "Part 2",
+    "next_name_part": "device",
     "options": {
       "conversation": {
         "should_expose": true

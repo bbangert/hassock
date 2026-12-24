@@ -67,6 +67,72 @@ defmodule Hassock.RegistriesTest do
     end
   end
 
+  describe "decoding HA 2026.12 responses" do
+    setup do
+      devices = Map.new(Fixtures.registry_2026_12(:device), &{&1["id"], Device.from_map(&1)})
+
+      entries =
+        Map.new(Fixtures.registry_2026_12(:entity), &{&1["entity_id"], EntityEntry.from_map(&1)})
+
+      %{devices: devices, entries: entries}
+    end
+
+    test "child devices carry their parent and lack hardware fields", %{devices: devices} do
+      assert %Device{
+               parent_device_id: "device_parent",
+               config_entry_id: "entry" <> _,
+               next_name_part: "parent_device",
+               manufacturer: nil,
+               model: nil,
+               via_device_id: nil,
+               entry_type: nil
+             } = devices["device_child"]
+
+      assert %Device{parent_device_id: nil, next_name_part: "area", manufacturer: "Manu" <> _} =
+               devices["device_parent"]
+    end
+
+    test "has_entity_name is nil when HA doesn't send it", %{entries: entries} do
+      assert Enum.all?(Map.values(entries), &(&1.has_entity_name == nil))
+      recorded = Enum.map(Fixtures.registry(:entity), &EntityEntry.from_map/1)
+
+      assert recorded |> Enum.map(& &1.has_entity_name) |> Enum.uniq() |> Enum.sort() == [
+               false,
+               true
+             ]
+    end
+
+    test "next_name_part says whose name puts an entity's name in context", %{entries: entries} do
+      assert entries["sensor.own_area"].next_name_part == "area"
+      assert entries["sensor.on_device"].next_name_part == "device"
+      assert entries["sun.sun"].next_name_part == nil
+    end
+
+    test "effective_area_id/2 falls back to the device, then its parent", context do
+      %{devices: devices, entries: entries} = context
+      area = &Registries.effective_area_id(&1, fn id -> devices[id] end)
+
+      assert area.(entries["sensor.own_area"]) == "area_3"
+      assert area.(entries["sensor.on_device"]) == "area_1"
+      assert area.(entries["switch.on_child"]) == "area_1"
+      assert area.(entries["switch.on_child_with_area"]) == "area_2"
+      assert area.(entries["sun.sun"]) == nil
+
+      assert area.(devices["device_parent"]) == "area_1"
+      assert area.(devices["device_child"]) == "area_1"
+      assert area.(devices["device_child_area"]) == "area_2"
+    end
+
+    test "effective_area_id/2 is nil when a device or parent is unknown", context do
+      %{devices: devices, entries: entries} = context
+      none = fn _id -> nil end
+      assert Registries.effective_area_id(entries["switch.on_child"], none) == nil
+      assert Registries.effective_area_id(devices["device_child"], none) == nil
+      without_parent = &Map.delete(devices, "device_parent")[&1]
+      assert Registries.effective_area_id(entries["switch.on_child"], without_parent) == nil
+    end
+  end
+
   describe "list functions" do
     setup do
       ha = FakeHA.start()
